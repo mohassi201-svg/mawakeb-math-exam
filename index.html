@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>بوابة الامتحانات المحوسبة | مدرسة وروضة المواكب الحديثة</title>
+<style>
+  :root {
+    --maroon: #6B1222; --maroon-dark: #450A15; --gold: #C9A227; --gold-soft: #FBF4DC;
+    --bg: #F4F5F7; --card: #FFFFFF; --border: #DCDFE4; --text: #1F2937; --muted: #6B7280;
+    --green: #16A34A; --orange: #D97706; --red: #DC2626;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); user-select: none; }
+  header {
+    background: linear-gradient(135deg, var(--maroon-dark), var(--maroon));
+    color: #fff; padding: 14px 22px; border-bottom: 4px solid var(--gold);
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+  }
+  header h1 { margin: 0; font-size: 1.2rem; }
+  header small { color: #F5E6B3; }
+  .timer-pill {
+    background: #fff; color: var(--maroon); padding: 6px 14px; border-radius: 999px;
+    font-weight: 800; font-size: 1.05rem; border: 2px solid var(--gold);
+  }
+  .timer-pill.danger { background: #FEE2E2; color: var(--red); border-color: var(--red); }
+  .container { max-width: 1180px; margin: 22px auto; padding: 0 14px 30px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 22px; box-shadow: 0 4px 16px rgba(0,0,0,.05); }
+  .login-box { max-width: 520px; margin: 30px auto; border-top: 5px solid var(--maroon); }
+  .field { margin-bottom: 14px; }
+  label { display: block; font-weight: 700; margin-bottom: 6px; font-size: .92rem; }
+  input, select { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 1rem; user-select: text; }
+  .rules { background: var(--gold-soft); border-right: 4px solid var(--gold); padding: 10px 14px; border-radius: 8px; font-size: .88rem; margin-bottom: 16px; line-height: 1.7; }
+  .btn { border: none; border-radius: 8px; padding: 10px 18px; font-size: .95rem; font-weight: 700; cursor: pointer; }
+  .btn-primary { background: var(--maroon); color: #fff; }
+  .btn-gold { background: var(--gold); color: #2b1f00; }
+  .btn-outline { background: #fff; border: 1.5px solid var(--border); color: var(--text); }
+  .btn-flag { background: #FEF3C7; color: #92400E; border: 1.5px solid #F59E0B; }
+  .btn:disabled { opacity: .6; cursor: not-allowed; }
+  .hidden { display: none !important; }
+  .msg { margin-top: 10px; padding: 10px; border-radius: 8px; font-weight: 600; display: none; font-size: .9rem; }
+  .msg.err { display: block; background: #FEE2E2; color: var(--red); border: 1px solid #FCA5A5; }
+  .exam-layout { display: grid; grid-template-columns: 1fr 290px; gap: 18px; align-items: start; }
+  @media (max-width: 860px) { .exam-layout { grid-template-columns: 1fr; } }
+  .q-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 14px; }
+  .q-num { font-weight: 800; color: var(--maroon); font-size: 1.05rem; }
+  .q-text { font-size: 1.12rem; font-weight: 700; line-height: 1.7; margin-bottom: 14px; }
+  .svg-box { background: #FCFCFD; border: 1px dashed var(--gold); border-radius: 10px; padding: 10px; text-align: center; margin-bottom: 14px; }
+  .opts { display: grid; gap: 10px; }
+  .opt { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 10px; cursor: pointer; background: #fff; }
+  .opt.selected { border-color: var(--maroon); background: #FDF2F4; font-weight: 700; }
+  .opt input { width: auto; }
+  .q-actions { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--border); }
+  .student-meta { font-size: .85rem; color: var(--muted); line-height: 1.6; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .nav-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 14px; }
+  .nav-btn { padding: 9px 0; border-radius: 7px; border: 1.5px solid var(--border); background: #fff; font-weight: 700; cursor: pointer; }
+  .nav-btn.answered { background: var(--green); color: #fff; border-color: var(--green); }
+  .nav-btn.flagged { background: var(--orange); color: #fff; border-color: var(--orange); }
+  .nav-btn.current { outline: 3px solid var(--maroon); outline-offset: 1px; }
+  .alert-bar { background: #FEE2E2; color: var(--red); border: 1px solid #FCA5A5; padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; font-weight: 700; }
+  .result-box { max-width: 560px; margin: 30px auto; text-align: center; border-top: 5px solid var(--gold); }
+  .score-big { font-size: 2.8rem; font-weight: 900; color: var(--maroon); margin: 10px 0; }
+</style>
+</head>
+<body oncontextmenu="return false">
+
+<header>
+  <div>
+    <h1>مدرسة وروضة المواكب الحديثة — بوابة الامتحانات المحوسبة</h1>
+    <small>بنك 100 سؤال • رياضيات الصف الثامن • إشراف: المعلم محمد راقي عاصي</small>
+  </div>
+  <div id="headerTimer" class="timer-pill hidden">45:00</div>
+</header>
+
+<div class="container">
+  <section id="loginScreen" class="card login-box">
+    <h2 style="margin-top:0; color:var(--maroon);">الدخول إلى قاعة الامتحان</h2>
+    <div class="rules">
+      • يجب تطابق الاسم مع رقم الجلوس المعتمد في الكشف.<br>
+      • يختار النظام 20 سؤالاً عشوائياً من بنك الـ 100 سؤال.<br>
+      • الحد الأقصى لمغادرة الشاشة: 3 تحذيرات ثم تسليم تلقائي.
+    </div>
+    <div class="field"><label>الاسم الكامل</label><input id="studentName" type="text" /></div>
+    <div class="field">
+      <label>الشعبة</label>
+      <select id="studentSection">
+        <option value="">-- اختر الشعبة --</option>
+        <option value="ثامن ب">ثامن ب</option>
+        <option value="ثامن ج">ثامن ج</option>
+      </select>
+    </div>
+    <div class="field"><label>رقم الجلوس</label><input id="seatNo" type="text" /></div>
+    <button id="startBtn" class="btn btn-primary" style="width:100%;" onclick="verifyAndStart()">التحقق وبدء الامتحان</button>
+    <div id="loginMsg" class="msg"></div>
+  </section>
+
+  <section id="examScreen" class="hidden">
+    <div id="violationBanner" class="alert-bar hidden"></div>
+    <div class="exam-layout">
+      <main class="card">
+        <div class="q-header">
+          <div class="q-num" id="qCounter"></div>
+          <button id="flagBtn" class="btn btn-flag" onclick="toggleFlag()">تأشير للمراجعة</button>
+        </div>
+        <div id="qText" class="q-text"></div>
+        <div id="qSvg" class="svg-box hidden"></div>
+        <div id="qOpts" class="opts"></div>
+        <div class="q-actions">
+          <button id="prevBtn" class="btn btn-outline" onclick="goStep(-1)">السؤال السابق</button>
+          <button id="nextBtn" class="btn btn-primary" onclick="goStep(1)">السؤال التالي</button>
+        </div>
+      </main>
+
+      <aside class="card">
+        <h3 style="margin:0 0 10px; color:var(--maroon);">خريطة الأسئلة</h3>
+        <div class="student-meta" id="studentMeta"></div>
+        <div class="nav-grid" id="navGrid"></div>
+        <button id="submitBtn" class="btn btn-gold" style="width:100%;" onclick="submitExam(false)">إنهاء وتسليم الامتحان</button>
+        <div id="submitMsg" class="msg"></div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="resultScreen" class="card result-box hidden">
+    <h2 style="color:var(--maroon); margin-top:0;">تم تسليم الامتحان بنجاح</h2>
+    <div id="resultStudent" style="color:var(--muted); margin-bottom:10px;"></div>
+    <div id="scoreBig" class="score-big">-- / --</div>
+    <div id="scorePct" style="font-weight:700; margin-bottom:8px;"></div>
+    <div id="scoreViol" style="font-size:.9rem; color:var(--muted);"></div>
+  </section>
+</div>
+
+<script>
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyXyqyri-Ixq-lbCTEwGterG7-qnmqSAdYO0ofQ-agSo5-1bQwvx1xvApw8_r2dFQI/exec';
+const MAX_VIOLATIONS = 3;
+
+document.addEventListener('copy', e => e.preventDefault());
+document.addEventListener('paste', e => e.preventDefault());
+
+const SVG_TRI = `<svg width="230" height="120" viewBox="0 0 230 120"><polygon points="35,100 180,100 35,20" fill="#fdf2f4" stroke="#6B1222" stroke-width="2.5"/><text x="100" y="116" font-size="12">ضلع</text><text x="6" y="65" font-size="12">ضلع</text><text x="120" y="55" font-size="12" fill="#6B1222">وتر</text></svg>`;
+const SVG_PAR = `<svg width="240" height="110" viewBox="0 0 240 110"><line x1="20" y1="30" x2="220" y2="30" stroke="#6B1222" stroke-width="2.5"/><line x1="20" y1="80" x2="220" y2="80" stroke="#6B1222" stroke-width="2.5"/><line x1="70" y1="10" x2="170" y2="100" stroke="#C9A227" stroke-width="2.5"/></svg>`;
+const SVG_BAR = `<svg width="240" height="120" viewBox="0 0 240 120"><line x1="30" y1="10" x2="30" y2="100" stroke="#333"/><line x1="30" y1="100" x2="225" y2="100" stroke="#333"/><rect x="50" y="60" width="28" height="40" fill="#6B1222"/><rect x="95" y="35" width="28" height="65" fill="#C9A227"/><rect x="140" y="50" width="28" height="50" fill="#6B1222"/><rect x="185" y="25" width="28" height="75" fill="#C9A227"/></svg>`;
+
+const BANK_100_RAW = [
+  { id: 0, q: 'ما قيمة المقدار 3² + 4 × 2 ؟', svg: null, opts: ['17', '26', '14', '20'] },
+  { id: 1, q: 'أي مما يلي يمثل عدداً غير نسبي؟', svg: null, opts: ['0.25', '√7', '-3', '1.5'] },
+  { id: 2, q: 'بسّط المقدار: 2³ × 2⁴', svg: null, opts: ['2¹²', '4⁷', '2⁷', '8¹²'] },
+  { id: 3, q: 'ما قيمة (5⁰) + (2²) ؟', svg: null, opts: ['5', '0', '6', '9'] },
+  { id: 4, q: 'بسّط: 6⁵ ÷ 6²', svg: null, opts: ['6⁷', '6³', '1³', '6¹⁰'] },
+  { id: 5, q: 'ما قيمة الجذر التربيعي للعدد 144 ؟', svg: null, opts: ['14', '16', '12', '18'] },
+  { id: 6, q: 'اكتب 4.5 × 10³ بالصورة القياسية:', svg: null, opts: ['4500', '450', '0.0045', '45000'] },
+  { id: 7, q: 'ما قيمة (2⁻²) ؟', svg: null, opts: ['-4', '4', '1/2', '1/4'] },
+  { id: 8, q: 'أي عدد يقع بين 3 و 4 ؟', svg: null, opts: ['√7', '√12', '√20', '√2'] },
+  { id: 9, q: 'بسّط: (3²)³', svg: null, opts: ['3⁵', '9⁶', '3⁶', '3⁹'] },
+  { id: 10, q: 'ما ناتج √(81/16) ؟', svg: null, opts: ['9/4', '4/9', '81/4', '3/2'] },
+  { id: 11, q: 'اكتب 0.00032 بالصورة العلمية:', svg: null, opts: ['3.2 × 10⁻³', '3.2 × 10⁻⁴', '32 × 10⁻⁵', '3.2 × 10⁴'] },
+  { id: 12, q: 'ما قيمة (-2)³ ؟', svg: null, opts: ['6', '-6', '8', '-8'] },
+  { id: 13, q: 'أي مما يلي يساوي 10⁻² ؟', svg: null, opts: ['0.1', '0.001', '0.01', '-100'] },
+  { id: 14, q: 'ما ناتج √49 + √25 ؟', svg: null, opts: ['12', '74', '14', '10'] },
+  { id: 15, q: 'بسّط: (a³ · b²)²', svg: null, opts: ['a⁵b⁴', 'a⁶b⁴', 'a⁶b²', 'a⁹b⁴'] },
+  { id: 16, q: 'ما قيمة 7¹ × 7⁰ ؟', svg: null, opts: ['0', '1', '7', '49'] },
+  { id: 17, q: 'أقرب عدد صحيح للعدد √50 هو:', svg: null, opts: ['6', '8', '7', '9'] },
+  { id: 18, q: 'ما ناتج (-1)⁶ ؟', svg: null, opts: ['-6', '6', '-1', '1'] },
+  { id: 19, q: 'بسّط: (1/3)⁻²', svg: null, opts: ['1/9', '9', '-9', '6'] },
+  { id: 20, q: 'حلّل المقدار الجبري x² - 9 تحليلاً كاملاً:', svg: null, opts: ['(x - 3)(x + 3)', '(x - 9)(x + 1)', '(x - 3)²', '(x + 9)(x - 1)'] },
+  { id: 21, q: 'ما ناتج فك القوس (x + 4)² ؟', svg: null, opts: ['x² + 16', 'x² + 8x + 16', 'x² + 4x + 16', '2x + 8'] },
+  { id: 22, q: 'اجمع الحدود المتشابهة: 5y + 3x - 2y + x', svg: null, opts: ['3y + 2x', '7y + 4x', '3y + 4x', '8xy'] },
+  { id: 23, q: 'أخرج العامل المشترك الأكبر: 6a + 9', svg: null, opts: ['3(2a + 3)', '6(a + 3)', '9(a + 1)', '3(3a + 2)'] },
+  { id: 24, q: 'ما ناتج ضرب (x - 5)(x + 5) ؟', svg: null, opts: ['x² + 25', 'x² - 10x - 25', 'x² - 25', '2x - 25'] },
+  { id: 25, q: 'ما درجة كثيرة الحدود 4x³ - 2x⁵ + 7 ؟', svg: null, opts: ['3', '5', '7', '2'] },
+  { id: 26, q: 'اطرح: (7m + 2) - (3m - 4)', svg: null, opts: ['4m - 2', '10m - 2', '4m + 6', '4m - 6'] },
+  { id: 27, q: 'ما قيمة المقدار 2x + 3 عندما x = 5 ؟', svg: null, opts: ['13', '10', '16', '8'] },
+  { id: 28, q: 'حلّل: x² + 5x + 6', svg: null, opts: ['(x + 1)(x + 6)', '(x + 2)(x + 3)', '(x - 2)(x - 3)', '(x + 6)(x - 1)'] },
+  { id: 29, q: 'ما ناتج (2a)(3a²) ؟', svg: null, opts: ['5a³', '6a²', '5a²', '6a³'] },
+  { id: 30, q: 'فك القوس: (y - 2)²', svg: null, opts: ['y² - 4', 'y² - 4y + 4', 'y² - 2y + 4', 'y² + 4y + 4'] },
+  { id: 31, q: 'المعامل الرئيسي في المقدار -3x⁴ + 8x² - 1 هو:', svg: null, opts: ['-3', '4', '8', '-1'] },
+  { id: 32, q: 'بسّط: 4(2x - 1) + 3x', svg: null, opts: ['11x - 4', '8x - 1', '11x - 1', '5x - 4'] },
+  { id: 33, q: 'حلّل: 16 - k²', svg: null, opts: ['(4 - k)²', '(4 - k)(4 + k)', '(k - 4)²', '(8 - k)(2 + k)'] },
+  { id: 34, q: 'ما ناتج (x + 2)(x + 3) ؟', svg: null, opts: ['x² + 5x + 6', 'x² + 6x + 5', 'x² + 6', '2x + 5'] },
+  { id: 35, q: 'أي مما يلي يمثل مربعاً كاملاً؟', svg: null, opts: ['x² + 9', 'x² - 9', 'x² + 6x + 9', 'x² + 5x + 9'] },
+  { id: 36, q: 'بسّط: (12x⁴) ÷ (3x)', svg: null, opts: ['4x⁴', '4x³', '9x³', '3x³'] },
+  { id: 37, q: 'ما قيمة x² - 1 عندما x = 4 ؟', svg: null, opts: ['15', '7', '16', '17'] },
+  { id: 38, q: 'حلّل: x² - 7x + 12', svg: null, opts: ['(x + 3)(x + 4)', '(x - 6)(x - 2)', '(x - 3)(x - 4)', '(x - 12)(x + 1)'] },
+  { id: 39, q: 'ما ناتج -2(x - 3) ؟', svg: null, opts: ['-2x - 6', '-2x + 6', '2x - 6', '-2x + 3'] },
+  { id: 40, q: 'حل المعادلة: 2x + 6 = 14', svg: null, opts: ['x = 4', 'x = 10', 'x = 3', 'x = 8'] },
+  { id: 41, q: 'حل المعادلة: 5x - 3 = 12', svg: null, opts: ['x = 2', 'x = 3', 'x = 9', 'x = 15'] },
+  { id: 42, q: 'ما حل المتباينة: x + 4 > 9 ؟', svg: null, opts: ['x > 13', 'x < 5', 'x > 5', 'x ≥ 5'] },
+  { id: 43, q: 'حل المعادلة: x / 3 = 7', svg: null, opts: ['x = 10', 'x = 4', 'x = 21/3', 'x = 21'] },
+  { id: 44, q: 'إذا كان 3(y - 1) = 12 فما قيمة y ؟', svg: null, opts: ['5', '4', '3', '13'] },
+  { id: 45, q: 'أي قيمة تحقق المتباينة 2x ≤ 10 ؟', svg: null, opts: ['x = 6', 'x = 5', 'x = 7', 'x = 12'] },
+  { id: 46, q: 'حل المعادلة: 4x + 2 = 2x + 10', svg: null, opts: ['x = 2', 'x = 6', 'x = 4', 'x = 8'] },
+  { id: 47, q: 'ما حل المعادلة: x - 9 = 0 ؟', svg: null, opts: ['x = 9', 'x = -9', 'x = 0', 'x = 1'] },
+  { id: 48, q: 'عند قسمة طرفي المتباينة -2x > 6 على -2 تصبح:', svg: null, opts: ['x > -3', 'x < -3', 'x > 3', 'x < 3'] },
+  { id: 49, q: 'حل المعادلة: 7x = 28', svg: null, opts: ['x = 3', 'x = 21', 'x = 5', 'x = 4'] },
+  { id: 50, q: 'ما العدد الذي إذا أضفنا إليه 8 كان الناتج 20 ؟', svg: null, opts: ['28', '10', '12', '16'] },
+  { id: 51, q: 'حل المعادلة: (x + 2)/2 = 5', svg: null, opts: ['x = 8', 'x = 3', 'x = 12', 'x = 7'] },
+  { id: 52, q: 'أي مما يلي يمثل معادلة خطية بمتغير واحد؟', svg: null, opts: ['x² + 1 = 0', '3x - 5 = 7', 'x + y = 4', '1/x = 2'] },
+  { id: 53, q: 'حل المتباينة: 3x - 1 < 8', svg: null, opts: ['x < 2', 'x < 3', 'x > 3', 'x ≤ 3'] },
+  { id: 54, q: 'ما قيمة x في: 9 - x = 4 ؟', svg: null, opts: ['13', '-5', '4', '5'] },
+  { id: 55, q: 'حل المعادلة: 6(x + 1) = 18', svg: null, opts: ['x = 2', 'x = 3', 'x = 17', 'x = 4'] },
+  { id: 56, q: 'ثلاثة أمثال عدد مطروحاً منه 2 يساوي 13، ما العدد؟', svg: null, opts: ['3', '5', '4', '6'] },
+  { id: 57, q: 'حل المعادلة: 2x + 3x = 25', svg: null, opts: ['x = 4', 'x = 6', 'x = 5', 'x = 20'] },
+  { id: 58, q: 'أي متباينة تعبر عن (العدد لا يقل عن 15)؟', svg: null, opts: ['x > 15', 'x ≥ 15', 'x < 15', 'x ≤ 15'] },
+  { id: 59, q: 'حل المعادلة: 10 - 2x = 2', svg: null, opts: ['x = 6', 'x = 4', 'x = -4', 'x = 2'] },
+  { id: 60, q: 'في المثلث القائم المرسوم، ما اسم الضلع المقابل للزاوية القائمة؟', svg: SVG_TRI, opts: ['الوتر', 'الضلع المجاور', 'الارتفاع', 'المنصف'] },
+  { id: 61, q: 'مجموع قياسات زوايا المثلث الداخلية يساوي:', svg: null, opts: ['90°', '180°', '360°', '270°'] },
+  { id: 62, q: 'في المستقيمين المتوازيين المرسومين، القاطع يشكّل زوايا:', svg: SVG_PAR, opts: ['متقابلة فقط', 'متساوية في المساحة', 'متبادلة ومتناظرة', 'قائمة دائماً'] },
+  { id: 63, q: 'حسب نظرية فيثاغورس، إذا كان طولا ضلعي القائمة 3 سم و 4 سم فطول الوتر:', svg: SVG_TRI, opts: ['5 سم', '7 سم', '12 سم', '25 سم'] },
+  { id: 64, q: 'محيط مربع طول ضلعه 6 سم يساوي:', svg: null, opts: ['12 سم', '24 سم', '36 سم', '18 سم'] },
+  { id: 65, q: 'مساحة مستطيل طوله 8 سم وعرضه 5 سم تساوي:', svg: null, opts: ['26 سم²', '13 سم²', '30 سم²', '40 سم²'] },
+  { id: 66, q: 'قياس الزاوية المكملة لزاوية قياسها 65° هو:', svg: null, opts: ['25°', '125°', '115°', '15°'] },
+  { id: 67, q: 'مساحة مثلث قاعدته 10 سم وارتفاعه 6 سم تساوي:', svg: SVG_TRI, opts: ['30 سم²', '60 سم²', '16 سم²', '20 سم²'] },
+  { id: 68, q: 'قياس الزاوية المتممة لزاوية قياسها 35° هو:', svg: null, opts: ['145°', '55°', '65°', '45°'] },
+  { id: 69, q: 'مجموع قياسات الزوايا المتجمعة حول نقطة يساوي:', svg: null, opts: ['180°', '90°', '360°', '270°'] },
+  { id: 70, q: 'في المثلث متطابق الأضلاع، قياس كل زاوية داخلية:', svg: null, opts: ['60°', '45°', '90°', '30°'] },
+  { id: 71, q: 'حجم متوازي مستطيلات أبعاده 2، 3، 4 سم يساوي:', svg: null, opts: ['9 سم³', '18 سم³', '12 سم³', '24 سم³'] },
+  { id: 72, q: 'إذا كانت زاويتان متكاملتان وإحداهما 110° فالأخرى:', svg: null, opts: ['90°', '70°', '80°', '250°'] },
+  { id: 73, q: 'مساحة مربع طول ضلعه 9 سم تساوي:', svg: null, opts: ['36 سم²', '81 سم²', '18 سم²', '27 سم²'] },
+  { id: 74, q: 'قطر الدائرة يساوي مثلي:', svg: null, opts: ['نصف القطر', 'المحيط', 'المساحة', 'الوتر'] },
+  { id: 75, q: 'زاويتان متقابلتان بالرأس قياس إحداهما 48°، فقياس الأخرى:', svg: null, opts: ['132°', '48°', '42°', '96°'] },
+  { id: 76, q: 'محيط دائرة نصف قطرها r يساوي:', svg: null, opts: ['πr²', '2πr', 'πd²', 'r²'] },
+  { id: 77, q: 'في المثلث القائم، إذا كان الوتر 13 وأحد الضلعين 5 فالضلع الآخر:', svg: SVG_TRI, opts: ['8', '10', '18', '12'] },
+  { id: 78, q: 'مجموع زوايا الشكل الرباعي يساوي:', svg: null, opts: ['360°', '180°', '540°', '270°'] },
+  { id: 79, q: 'مساحة متوازي أضلاع قاعدته 7 سم وارتفاعه 4 سم:', svg: null, opts: ['11 سم²', '28 سم²', '14 سم²', '22 سم²'] },
+  { id: 80, q: 'الوسط الحسابي للأعداد: 4، 6، 8 هو:', svg: null, opts: ['6', '9', '5', '18'] },
+  { id: 81, q: 'الوسيط للقيم: 3، 9، 5، 7، 11 هو:', svg: null, opts: ['5', '7', '9', '6'] },
+  { id: 82, q: 'المنوال للقيم: 2، 5، 3، 5، 8، 5 هو:', svg: null, opts: ['3', '2', '5', '8'] },
+  { id: 83, q: 'المدى للقيم: 12، 4، 19، 7 هو:', svg: null, opts: ['15', '16', '12', '8'] },
+  { id: 84, q: 'احتمال ظهور عدد زوجي عند رمي حجر نرد منتظم:', svg: null, opts: ['1/6', '1/2', '1/3', '2/3'] },
+  { id: 85, q: 'في التمثيل بالأعمدة المرسوم، أي عمود يمثل أعلى قيمة؟', svg: SVG_BAR, opts: ['الأول', 'الثالث', 'الرابع', 'الثاني'] },
+  { id: 86, q: 'احتمال الحدث المستحيل يساوي:', svg: null, opts: ['1', '1/2', '-1', '0'] },
+  { id: 87, q: 'احتمال الحدث المؤكد يساوي:', svg: null, opts: ['1', '0', '100', '1/2'] },
+  { id: 88, q: 'إذا كان احتمال نجاح طالب 0.85 فاحتمال عدم نجاحه:', svg: null, opts: ['0.25', '0.15', '0.85', '1.15'] },
+  { id: 89, q: 'الوسط الحسابي لخمسة أعداد مجموعه 50 هو:', svg: null, opts: ['5', '250', '10', '45'] },
+  { id: 90, q: 'عدد نواتج رمي قطعة نقد مرتين يساوي:', svg: null, opts: ['4', '2', '6', '8'] },
+  { id: 91, q: 'القيمة الأكثر تكراراً في مجموعة بيانات تسمى:', svg: null, opts: ['الوسيط', 'المنوال', 'المدى', 'الوسط'] },
+  { id: 92, q: 'كيس فيه 3 كرات حمراء و 7 زرقاء، احتمال سحب كرة حمراء:', svg: null, opts: ['7/10', '3/7', '1/3', '3/10'] },
+  { id: 93, q: 'الوسيط للقيم المرتبة: 2، 4، 6، 8 هو:', svg: null, opts: ['4', '5', '6', '7'] },
+  { id: 94, q: 'أصغر قيمة ممكنة للاحتمال هي:', svg: null, opts: ['0', '-1', '1', '0.5'] },
+  { id: 95, q: 'أكبر قيمة ممكنة للاحتمال هي:', svg: null, opts: ['0', '1', '10', '50'] },
+  { id: 96, q: 'المدى للقيم: 25، 10، 15، 30 هو:', svg: null, opts: ['15', '25', '20', '30'] },
+  { id: 97, q: 'عدد النواتج الممكنة لرمي حجر نرد مرة واحدة:', svg: null, opts: ['1', '3', '6', '12'] },
+  { id: 98, q: 'الوسط الحسابي للأعداد: 10، 10، 10، 10 هو:', svg: null, opts: ['40', '4', '10', '20'] },
+  { id: 99, q: 'في التمثيل بالأعمدة المرسوم، نستخدمه لمقارنة:', svg: SVG_BAR, opts: ['الزمن فقط', 'الفئات والكميات', 'المسافات فقط', 'الأعداد الأولية'] }
+];
+
+const SHUFFLED_BANK = [...BANK_100_RAW].sort((a, b) => ((a.id * 37 + 13) % 100) - ((b.id * 37 + 13) % 100));
+
+const state = {
+  name: '', section: '', seatNo: '', model: '',
+  questions: [], current: 0, answers: {}, flagged: {},
+  violations: 0, timeLeft: 45 * 60, timerId: null, active: false
+};
+
+function showMsg(id, text, type) {
+  const el = document.getElementById(id);
+  el.textContent = text;
+  el.className = 'msg ' + type;
+}
+
+async function verifyAndStart() {
+  const name = document.getElementById('studentName').value.trim();
+  const section = document.getElementById('studentSection').value.trim();
+  const seatNo = document.getElementById('seatNo').value.trim();
+  if (!name || !section || !seatNo) {
+    showMsg('loginMsg', 'يرجى إدخال الاسم، الشعبة، ورقم الجلوس.', 'err');
+    return;
+  }
+  const btn = document.getElementById('startBtn');
+  btn.disabled = true; btn.textContent = 'جاري التحقق...';
+  try {
+    const res = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'verify', name, section, seatNo })
+    });
+    const data = await res.json();
+    if (!data.ok) {
+      showMsg('loginMsg', data.reason || 'تعذر التحقق.', 'err');
+      btn.disabled = false; btn.textContent = 'التحقق وبدء الامتحان';
+      return;
+    }
+    state.name = name; state.section = section; state.seatNo = seatNo; state.model = data.model;
+    state.questions = data.questionIds.map(id => SHUFFLED_BANK.find(q => q.id === id) || BANK_100_RAW[id]);
+    state.active = true;
+    if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('examScreen').classList.remove('hidden');
+    document.getElementById('headerTimer').classList.remove('hidden');
+    document.getElementById('studentMeta').innerHTML = `<strong>${name}</strong><br>${section} | جلوس: ${seatNo}<br>نموذج عشوائي: <strong>${data.model}</strong>`;
+    renderQ(); renderNav(); startTimer();
+  } catch (e) {
+    showMsg('loginMsg', 'خطأ في الاتصال بالخادم.', 'err');
+    btn.disabled = false; btn.textContent = 'التحقق وبدء الامتحان';
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!state.active || !document.hidden) return;
+  state.violations++;
+  const b = document.getElementById('violationBanner');
+  b.classList.remove('hidden');
+  b.textContent = `تحذير أمني (${state.violations}/${MAX_VIOLATIONS}): تم رصد مغادرة شاشة الامتحان!`;
+  if (state.violations >= MAX_VIOLATIONS) submitExam(true);
+});
+
+function renderQ() {
+  const q = state.questions[state.current];
+  document.getElementById('qCounter').textContent = `السؤال ${state.current + 1} من ${state.questions.length}`;
+  document.getElementById('qText').textContent = q.q;
+  const svgBox = document.getElementById('qSvg');
+  if (q.svg) { svgBox.innerHTML = q.svg; svgBox.classList.remove('hidden'); } else svgBox.classList.add('hidden');
+  document.getElementById('qOpts').innerHTML = q.opts.map((o, i) => `
+    <label class="opt ${state.answers[q.id] === i ? 'selected' : ''}" onclick="pick(${q.id},${i})">
+      <input type="radio" ${state.answers[q.id] === i ? 'checked' : ''} /><span>${o}</span>
+    </label>`).join('');
+  document.getElementById('flagBtn').textContent = state.flagged[q.id] ? 'إزالة التأشير' : 'تأشير للمراجعة';
+  document.getElementById('prevBtn').disabled = state.current === 0;
+}
+
+function pick(id, i) { state.answers[id] = i; renderQ(); renderNav(); }
+function toggleFlag() { const id = state.questions[state.current].id; state.flagged[id] = !state.flagged[id]; renderQ(); renderNav(); }
+function goStep(d) { state.current = (state.current + d + state.questions.length) % state.questions.length; renderQ(); renderNav(); }
+function jumpTo(i) { state.current = i; renderQ(); renderNav(); }
+
+function renderNav() {
+  document.getElementById('navGrid').innerHTML = state.questions.map((q, i) => {
+    const cls = ['nav-btn'];
+    if (state.flagged[q.id]) cls.push('flagged');
+    else if (state.answers[q.id] !== undefined) cls.push('answered');
+    if (i === state.current) cls.push('current');
+    return `<button class="${cls.join(' ')}" onclick="jumpTo(${i})">${i + 1}</button>`;
+  }).join('');
+}
+
+function startTimer() {
+  const el = document.getElementById('headerTimer');
+  const tick = () => {
+    const m = String(Math.floor(state.timeLeft / 60)).padStart(2, '0');
+    const s = String(state.timeLeft % 60).padStart(2, '0');
+    el.textContent = `${m}:${s}`;
+    if (state.timeLeft <= 300) el.classList.add('danger');
+  };
+  tick();
+  state.timerId = setInterval(() => {
+    state.timeLeft--; tick();
+    if (state.timeLeft <= 0) { clearInterval(state.timerId); submitExam(true); }
+  }, 1000);
+}
+
+async function submitExam(auto = false) {
+  if (!auto && !confirm('هل أنت متأكد من تسليم الامتحان؟')) return;
+  state.active = false; clearInterval(state.timerId);
+  const payloadAnswers = state.questions.map(q => ({ id: q.id, choice: state.answers[q.id] ?? -1 }));
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true; btn.textContent = 'جاري الحفظ...';
+  try {
+    const res = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'submit', name: state.name, section: state.section,
+        seatNo: state.seatNo, model: state.model, answers: payloadAnswers, violations: state.violations
+      })
+    });
+    const data = await res.json();
+    if (!data.ok) { showMsg('submitMsg', data.reason, 'err'); btn.disabled = false; return; }
+    document.getElementById('examScreen').classList.add('hidden');
+    document.getElementById('headerTimer').classList.add('hidden');
+    document.getElementById('resultScreen').classList.remove('hidden');
+    document.getElementById('resultStudent').textContent = `${state.name} | ${state.section} | جلوس: ${state.seatNo} | نموذج: ${state.model}`;
+    document.getElementById('scoreBig').textContent = `${data.score} / ${data.total}`;
+    document.getElementById('scorePct').textContent = `النسبة المئوية: ${data.percentage}`;
+    document.getElementById('scoreViol').textContent = `تحذيرات مغادرة الشاشة: ${data.violations}`;
+  } catch (e) {
+    showMsg('submitMsg', 'فشل الاتصال. أعد المحاولة.', 'err');
+    btn.disabled = false;
+  }
+}
+</script>
+</body>
+</html>
